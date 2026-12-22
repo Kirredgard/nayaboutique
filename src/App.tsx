@@ -322,7 +322,7 @@ export default function App() {
             <button type="button" onClick={() => setPanel('cart')} aria-haspopup="dialog" className="inline-flex min-h-11 items-center hover:text-[#edc267] hover:underline">Mon panier</button>
           </nav>
           <address className="text-sm not-italic">
-            <p className="flex items-center gap-2"><span className="text-[#edc267]"><Icon name="pin" size={16}/></span><span><strong>Adresse :</strong> Sénégal · adresse précise à confirmer</span></p>
+            <p className="flex items-center gap-2"><span className="text-[#edc267]"><Icon name="pin" size={16}/></span><span><strong>Adresse :</strong> Pikine Cité Sotiba · Dakar</span></p>
             <a href="tel:+221776473938" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#edc267] hover:underline"><Icon name="phone" size={16}/>+221 77 647 39 38</a>
           </address>
         </div>
