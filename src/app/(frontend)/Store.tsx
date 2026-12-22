@@ -35,6 +35,30 @@ const iconButton = 'relative inline-flex size-11 shrink-0 cursor-pointer items-c
 const headerIcon = 'relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors hover:text-bronze'
 const goldButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-bold text-ink transition-colors hover:bg-[#f7d691]'
 
+const heroSlides = [
+  {
+    first: 'TOUT CE QUE VOUS AIMEZ,',
+    accent: 'AU MÊME ENDROIT',
+    description: 'Mode, beauté, accessoires et essentiels du quotidien.',
+  },
+  {
+    first: 'VOTRE STYLE,',
+    accent: 'VOTRE UNIVERS',
+    description: 'Découvrez des essentiels choisis pour vous accompagner chaque jour.',
+  },
+  {
+    first: 'LA BEAUTÉ DES DÉTAILS,',
+    accent: 'LE PLAISIR DE CHOISIR',
+    description: 'Mode, parfums, accessoires et idées cadeaux réunis au même endroit.',
+  },
+  {
+    first: 'FAITES-VOUS PLAISIR,',
+    accent: 'TOUT SIMPLEMENT',
+    description: 'Vos envies du quotidien prennent place chez Naya Market.',
+  },
+] as const
+
+
 function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
   return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
 }
@@ -78,6 +102,7 @@ function getCart(products: ProductCard[]): Cart {
 
 export default function Store({ categories, products }: { categories: CategoryCard[]; products: ProductCard[] }) {
   const [view, setView] = useState('Accueil')
+  const [heroSlide, setHeroSlide] = useState(0)
   const [query, setQuery] = useState('')
   const [draft, setDraft] = useState('')
   const [favorites, setFavorites] = useState<string[]>([])
@@ -177,31 +202,53 @@ export default function Store({ categories, products }: { categories: CategoryCa
       </header>
 
       <main id="contenu" className={`${wrap} pb-9 pt-5 sm:pt-7`}>
-        <section aria-label="Tout ce que vous aimez, au même endroit" className="overflow-hidden rounded-2xl border border-line bg-paper">
+        <section aria-label="À la une chez Naya Market" className="relative overflow-hidden rounded-xl border border-line bg-[#f7ead8] shadow-sm">
           <div className="relative hidden sm:block">
-            <Photo src="hero-desktop.jpg" alt="Sélection d'accessoires, de parfum, de beauté et de mode dans des tons crème et or." className="block aspect-[1101/312] w-full object-cover" />
-            <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center bg-gradient-to-r from-[#fcf9f4] via-[#fcf9f4]/95 to-transparent px-6 lg:px-12">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-bronze">Naya Market · Sénégal</p>
-              <h1 className="max-w-[25ch] font-display text-2xl font-bold leading-tight text-ink lg:text-4xl">Tout ce que vous aimez, au même endroit.</h1>
-              <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#64594c] lg:text-base">Mode, beauté, accessoires, sous-vêtements et essentiels pour la maison.</p>
-              <a href="#products" onClick={() => select('Accueil')} className={`${goldButton} mt-5 w-fit`}>Découvrir la boutique <Icon name="arrow" className="size-4" /></a>
+            <Photo src="hero-desktop.jpg" alt="Une cliente dans une boutique élégante, entourée d'un sac, de parfum et d'idées cadeaux Naya Market." className="block aspect-[3.5/1] min-h-[270px] max-h-[410px] w-full object-cover object-center" />
+            <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center bg-gradient-to-r from-[#fffaf3] via-[#fffaf3]/95 to-[#fffaf3]/5 px-6 lg:px-12 xl:px-16">
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.2em] text-bronze">Naya Market · Sénégal</p>
+              <h1 className="max-w-[18ch] font-display text-2xl font-extrabold uppercase leading-[1.06] text-[#171411] lg:text-4xl xl:text-[42px]">
+                <span className="block">{heroSlides[heroSlide].first}</span>
+                <span className="mt-1 block text-[#b47a12]">{heroSlides[heroSlide].accent}</span>
+              </h1>
+              <p className="mt-3 max-w-[39ch] text-sm font-medium leading-snug text-[#171411] lg:text-lg">{heroSlides[heroSlide].description}</p>
+              <a href="#products" onClick={() => select('Accueil')} className={`${goldButton} mt-5 w-fit bg-[#d99b19] px-7 text-white shadow-sm hover:bg-[#bd810e]`}>
+                DÉCOUVRIR LA BOUTIQUE <Icon name="arrow" className="size-4" />
+              </a>
+            </div>
+            <button type="button" aria-label="Bannière précédente" onClick={() => setHeroSlide(current => (current + heroSlides.length - 1) % heroSlides.length)} className="absolute left-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md transition hover:bg-white lg:size-11">
+              <Icon name="arrow" className="size-5 rotate-180" />
+            </button>
+            <button type="button" aria-label="Bannière suivante" onClick={() => setHeroSlide(current => (current + 1) % heroSlides.length)} className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md transition hover:bg-white lg:size-11">
+              <Icon name="arrow" className="size-5" />
+            </button>
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/15 px-3 py-1.5">
+              {heroSlides.map((slide, index) => <button key={slide.accent} type="button" aria-label={`Afficher la bannière ${index + 1}`} aria-pressed={heroSlide === index} onClick={() => setHeroSlide(index)} className={`size-3 rounded-full border border-white transition ${heroSlide === index ? 'bg-[#e6a817]' : 'bg-white/90'}`} />)}
             </div>
           </div>
           <div className="sm:hidden">
-            <Photo src="hero-mobile.jpg" alt="Sélection Naya Market : sac, parfum, bijoux et accessoires dans des tons crème et or." className="block aspect-[338/225] w-full object-cover" />
+            <Photo src="hero-mobile.jpg" alt="Une cliente dans une boutique élégante, entourée d'un sac, de parfum et d'idées cadeaux Naya Market." className="block aspect-[3/2] w-full object-cover object-center" />
             <div className="px-5 py-5 text-center">
-              <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-bronze">Naya Market · Sénégal</p>
-              <h1 className="font-display text-2xl font-bold leading-tight text-ink">Tout ce que vous aimez, au même endroit.</h1>
-              <p className="mt-2 text-sm text-[#64594c]">Mode, beauté, accessoires et essentiels du quotidien.</p>
-              <a href="#products" onClick={() => select('Accueil')} className={`${goldButton} mt-4 w-full`}>Découvrir la boutique <Icon name="arrow" className="size-4" /></a>
+              <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.16em] text-bronze">Naya Market · Sénégal</p>
+              <h1 className="font-display text-2xl font-extrabold uppercase leading-tight text-ink">
+                {heroSlides[heroSlide].first} <span className="text-[#b47a12]">{heroSlides[heroSlide].accent}</span>
+              </h1>
+              <p className="mt-2 text-sm font-medium text-[#64594c]">{heroSlides[heroSlide].description}</p>
+              <a href="#products" onClick={() => select('Accueil')} className={`${goldButton} mt-4 w-full bg-[#d99b19] text-white hover:bg-[#bd810e]`}>DÉCOUVRIR LA BOUTIQUE <Icon name="arrow" className="size-4" /></a>
+              <div className="mt-4 flex justify-center gap-2">
+                {heroSlides.map((slide, index) => <button key={slide.accent} type="button" aria-label={`Afficher la bannière ${index + 1}`} aria-pressed={heroSlide === index} onClick={() => setHeroSlide(index)} className={`size-2.5 rounded-full border border-[#b47a12] ${heroSlide === index ? 'bg-[#d99b19]' : 'bg-white'}`} />)}
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="categories" aria-label="Rayons de la boutique" className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map(c => <a key={c.id} href="#products" onClick={() => select(c.id)} aria-current={view === c.id ? 'location' : undefined} className={`group overflow-hidden rounded-xl border bg-paper ${view === c.id ? 'border-bronze' : 'border-line hover:border-[#b9822b]'}`}>
-            <Photo key={c.image} src={c.image} alt="" className="block h-20 w-full object-cover sm:h-24" />
-            <span className="flex min-h-12 items-center justify-between gap-1 px-3 py-2 text-sm font-bold">{c.title}<Icon name="arrow" className="size-4 shrink-0 text-bronze" /></span>
+        <section id="categories" aria-label="Rayons de la boutique" className="mt-4 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-3 lg:grid-cols-5">
+          {categories.map(c => <a key={c.id} href="#products" onClick={() => select(c.id)} aria-current={view === c.id ? 'location' : undefined} className={`group overflow-hidden rounded-lg border bg-[#fffaf2] shadow-[0_1px_3px_rgba(42,29,10,0.08)] transition-colors ${view === c.id ? 'border-[#b9822b]' : 'border-line hover:border-[#b9822b]'}`}>
+            <Photo key={c.image} src={c.image} alt="" className="block h-[88px] w-full object-cover sm:h-[92px]" />
+            <span className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-[12px] font-extrabold leading-tight sm:text-[13px]">
+              <span className="min-w-0">{c.title}</span>
+              <Icon name="arrow" className="size-4 shrink-0 text-[#9a6a12] transition-transform group-hover:translate-x-0.5" />
+            </span>
           </a>)}
         </section>
 
