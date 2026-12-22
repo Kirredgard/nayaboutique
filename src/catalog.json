@@ -1,0 +1,10 @@
+{
+  "categories": [
+    { "id": "mode", "name": "Mode", "title": "Mode & habillement", "image": "categories/mode.jpg" },
+    { "id": "beaute", "name": "Beauté", "title": "Parfumerie & beauté", "image": "categories/beaute.jpg" },
+    { "id": "accessoires", "name": "Accessoires", "title": "Accessoires", "image": "categories/accessoires.jpg" },
+    { "id": "sous-vetements", "name": "Sous-vêtements", "title": "Sous-vêtements", "image": "categories/sous-vetements.jpg" },
+    { "id": "maison", "name": "Maison", "title": "Maison & quotidien", "image": "categories/maison.jpg" }
+  ],
+  "products": []
+}
