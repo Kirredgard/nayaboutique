@@ -2,10 +2,10 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { money, parseCart, type Account, type Cart, type CategoryCard, type OrderSummary, type ProductCard } from '@/lib/commerce'
-import { AccountPanel, Checkout, OrderCard, primary, shopRequest } from './ShopPanels'
+import { money, parseCart, type Cart, type CategoryCard, type ProductCard } from '@/lib/commerce'
+import { Checkout } from './ShopPanels'
 
-const assets = '/naya/'
+const assets = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/naya/`
 const whatsapp = 'https://wa.me/221776473938'
 const services = [
   { icon: 'truck', title: 'Livraison rapide', detail: 'Partout au Sénégal' },
@@ -43,7 +43,7 @@ function Photo({ src, alt, className }: { src: string | null; alt: string; class
   const [failed, setFailed] = useState(false)
   const hero = src?.startsWith('hero')
   return failed || !src
-    ? <span className={`${className} grid place-items-center bg-paper px-3 text-center text-sm text-bronze`}>{alt || 'Image indisponible'}</span>
+    ? <span aria-hidden={!alt} className={`${className} grid place-items-center bg-paper px-3 text-center text-sm text-bronze`}>{alt}</span>
     : <Image src={src.startsWith('/') || src.startsWith('https://') ? src : assets + src} alt={alt}
       width={src === 'hero-desktop.jpg' ? 1101 : src === 'hero-mobile.jpg' ? 338 : 480}
       height={src === 'hero-desktop.jpg' ? 312 : src === 'hero-mobile.jpg' ? 224 : 480}
@@ -54,7 +54,7 @@ function Brand({ footer = false, onClick }: { footer?: boolean; onClick: () => v
   return (
     <a href="#accueil" onClick={onClick} aria-label="Naya Market, accueil" className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg ${footer ? 'text-white' : 'text-ink'}`}>
       <span className="block h-12 w-[74px] overflow-hidden rounded-md bg-white">
-        <Photo src="logo.webp" alt="" className="block h-[74px] w-[74px] max-w-none" />
+        <span className="grid h-full w-full place-items-center bg-[#f8f4eb] px-2 text-center text-xs font-semibold text-[#855708]">Naya Market</span>
       </span>
       {footer && <span className="font-display text-xl font-bold">Naya Market</span>}
     </a>
@@ -79,13 +79,7 @@ export default function Store({ categories, products }: { categories: CategoryCa
   const [draft, setDraft] = useState('')
   const [favorites, setFavorites] = useState<string[]>([])
   const [cart, setCart] = useState<Cart>({})
-  const [account, setAccount] = useState<Account | null>(null)
   const [ready, setReady] = useState(false)
-  const [cartError, setCartError] = useState('')
-  const [placed, setPlaced] = useState<OrderSummary | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const writes = useRef<Promise<unknown>>(Promise.resolve())
-  const checkoutKey = useRef('')
   const [panel, setPanel] = useState<Panel>('Menu')
   const dialog = useRef<HTMLDialogElement>(null)
   const catalog = useRef<HTMLElement>(null)
@@ -101,78 +95,26 @@ export default function Store({ categories, products }: { categories: CategoryCa
   })
   const cartLines = (value: Cart) => Object.entries(value).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => ({ id, quantity }))
   useEffect(() => {
-    let alive = true
-    const local = getCart(products)
-    void shopRequest<{ account: Account | null }>().then(({ account: current }) => {
-      if (!alive) return
-      setAccount(current)
-      setCart(current ? Object.fromEntries(current.cart.map(line => [line.id, line.quantity])) : local)
-    }).catch(() => { if (alive) { setCart(local); setCartError('Impossible de vérifier la session. Réessayez depuis Mon compte.') } })
-      .finally(() => { if (alive) setReady(true) })
-    return () => { alive = false }
+    setCart(getCart(products))
+    setReady(true)
+    try { setFavorites(JSON.parse(localStorage.getItem('naya-favorites') || '[]')) } catch { setFavorites([]) }
   }, [products])
 
-  function persist(next: Cart, signedIn = Boolean(account)) {
-    if (!signedIn) {
-      try { localStorage.setItem('naya-guest-cart', JSON.stringify(cartLines(next))) } catch { /* Panier utilisable durant la session. */ }
-      return Promise.resolve()
-    }
-    const save = writes.current.catch(() => {}).then(() => shopRequest({ action: 'cart', lines: cartLines(next) }))
-    writes.current = save
-    return save
-  }
-
-  async function onSession(current: Account | null) {
-    setCartError('')
-    setPlaced(null)
-    checkoutKey.current = ''
-    if (!current) {
-      setAccount(null)
-      setCart(getCart(products))
-      return
-    }
-    const next = Object.fromEntries(current.cart.map(line => [line.id, line.quantity]))
-    for (const [id, qty] of Object.entries(getCart(products))) {
-      if (!(id in next) && Object.keys(next).length >= 40) continue
-      next[id] = Math.max(next[id] || 0, qty)
-    }
-    setAccount(current)
-    setCart(next)
-    try { await persist(next, true); await persist({}, false) }
-    catch { setCartError('Votre panier n’a pas pu être synchronisé. Vous pouvez réessayer.') }
+  function persist(next: Cart) {
+    try { localStorage.setItem('naya-guest-cart', JSON.stringify(cartLines(next))) } catch { /* Le panier reste utilisable pendant la session. */ }
   }
 
   function changeQty(id: string, delta: number) {
-    if (!ready || submitting) return
+    if (!ready) return
     const product = products.find(p => p.id === id)
     const quantity = (cart[id] || 0) + delta
     if (!product || (delta > 0 && (quantity > product.stock || quantity > 99 || (!cart[id] && cartLines(cart).length >= 40)))) return
     const next = { ...cart, [id]: Math.max(0, quantity) }
     setCart(next)
-    setPlaced(null)
-    setCartError('')
-    checkoutKey.current = ''
-    void persist(next).catch(() => setCartError('Le panier n’a pas été synchronisé. Réessayez.'))
-  }
-
-  async function submitOrder(values: Record<string, unknown>) {
-    checkoutKey.current ||= crypto.randomUUID()
-    setSubmitting(true)
-    try {
-      await writes.current.catch(() => {})
-      const { order } = await shopRequest<{ order: OrderSummary }>({ ...values, action: 'checkout', key: checkoutKey.current,
-        lines: cartProducts.map(p => ({ id: p.id, quantity: cart[p.id] })), quotes: cartProducts.map(p => p.price) })
-      setCart({})
-      setPlaced(order)
-      setAccount(current => current ? { ...current, cart: [], orders: [order, ...current.orders.filter(o => o.id !== order.id)] } : null)
-      checkoutKey.current = ''
-      return order
-    } finally { setSubmitting(false) }
+    persist(next)
   }
 
   function open(next: Panel) {
-    if (next === 'Recherche') setDraft(query)
-    if (next === 'Mon compte' && account) void shopRequest<{ account: Account | null }>().then(({ account: current }) => { if (current) setAccount(current) }).catch(() => {})
     setPanel(next)
   }
 
@@ -209,7 +151,7 @@ export default function Store({ categories, products }: { categories: CategoryCa
           <div className="flex min-w-0 items-center gap-1">
             <button className={`${headerIcon} md:hidden`} aria-label="Ouvrir le menu" aria-haspopup="dialog" onClick={() => show('Menu')}><Icon name="menu" /></button>
             <a href="#accueil" aria-label="Naya Market, accueil" onClick={() => select('Accueil')} className="block aspect-[1254/895] w-[76px] shrink-0 rounded-sm md:w-[116px]">
-              <Photo src="logo.webp" alt="Naya Market" className="block size-full object-cover object-top mix-blend-multiply" />
+              <span className="grid size-full place-items-center bg-[#f8f4eb] px-1 text-center text-[10px] font-semibold text-[#855708] md:text-xs">Naya Market</span>
             </a>
           </div>
           <nav aria-label="Navigation principale" className="hidden flex-wrap items-center justify-center gap-x-3 md:flex lg:gap-x-5">
@@ -252,7 +194,7 @@ export default function Store({ categories, products }: { categories: CategoryCa
           {list.length > 0 ? <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-5">
             {list.map(p => <article key={p.id} className="relative flex flex-col overflow-hidden rounded-xl border border-line">
               <Photo key={p.image} src={p.image} alt={p.name} className="block h-36 w-full bg-paper object-contain sm:h-44" />
-              <button className={`${iconButton} absolute! top-2 right-2 bg-white ${favorites.includes(p.id) ? 'bg-[#fff0cd] text-bronze' : ''}`} aria-label={`${p.name} : favori`} aria-pressed={favorites.includes(p.id)} onClick={() => setFavorites(favorites.includes(p.id) ? favorites.filter(id => id !== p.id) : [...favorites, p.id])}><Icon name="heart" /></button>
+              <button className={`${iconButton} absolute! top-2 right-2 bg-white ${favorites.includes(p.id) ? 'bg-[#fff0cd] text-bronze' : ''}`} aria-label={`${p.name} : favori`} aria-pressed={favorites.includes(p.id)} onClick={() => { const next = favorites.includes(p.id) ? favorites.filter(id => id !== p.id) : [...favorites, p.id]; setFavorites(next); try { localStorage.setItem('naya-favorites', JSON.stringify(next)) } catch {} }}><Icon name="heart" /></button>
               <div className="flex grow flex-col gap-1 px-3 py-3 sm:px-4">
                 <h2 className="text-sm font-bold">{p.name}</h2>
                 <p className="text-sm text-[#64594c]">{p.stock > 0 ? 'En stock' : 'Stock à confirmer'}</p>
@@ -296,7 +238,6 @@ export default function Store({ categories, products }: { categories: CategoryCa
           <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-[#52432f] py-3 text-sm text-[#decfb9]">
             <p>© {new Date().getFullYear()} Naya Market</p>
             <div className="flex flex-wrap items-center gap-x-5">
-              <a href="/admin" className="inline-flex min-h-11 items-center hover:underline">Administration</a>
               <a href="#accueil" className="inline-flex min-h-11 items-center gap-2 font-bold text-gold hover:underline">Retour en haut <Icon name="up" className="size-4" /></a>
             </div>
           </div>
@@ -329,30 +270,27 @@ export default function Store({ categories, products }: { categories: CategoryCa
           </form>}
           {panel === 'Mon compte' && <div>
             <a href="#products" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-bold hover:bg-paper" onClick={() => select('Favoris')}><Icon name="heart" /> Voir mes favoris</a>
-            <AccountPanel account={account} waiting={!ready} onSession={onSession} />
+            <div className="rounded-xl bg-paper p-4 text-sm leading-6">La création de compte et le suivi personnel des commandes nécessitent un serveur. Sur cette version GitHub Pages, le panier est conservé sur cet appareil et les commandes sont envoyées directement à Naya Market par WhatsApp.</div>
           </div>}
           {panel === 'Mon panier' && <>
-            {cartError && <p role="alert" className="my-2 text-sm text-red-800">{cartError}</p>}
-            {placed ? <div className="grid gap-3"><p className="font-bold" role="status">Commande enregistrée !</p><OrderCard order={placed} /></div> : <>
             {cartLines(cart).some(item => !products.some(p => p.id === item.id)) && <div className="my-2 text-sm">
               <p>Un article n’est plus au catalogue.</p>
               <button className="min-h-11 underline" onClick={() => {
                 const next = Object.fromEntries(cartProducts.map(p => [p.id, cart[p.id]]))
                 setCart(next)
-                void persist(next).catch(() => setCartError('Le panier n’a pas été synchronisé. Réessayez.'))
+                persist(next)
               }}>Retirer les articles indisponibles</button>
             </div>}
             {cartProducts.length ? <ul>{cartProducts.map(p => <li key={p.id} className="border-b border-line py-3">
               <div className="flex justify-between gap-3 text-sm font-bold"><span>{p.name}</span><span className="shrink-0 text-bronze">{money(p.price * cart[p.id])}</span></div>
               {p.stock < cart[p.id] && <p className="mt-1 text-sm text-red-800">Quantité disponible : {p.stock}</p>}
-              <div className="mt-2 flex items-center gap-2"><button disabled={submitting} className={iconButton} aria-label={`Retirer une unité : ${p.name}`} onClick={() => changeQty(p.id, -1)}><Icon name="minus" /></button><span>{cart[p.id]}</span><button disabled={submitting || cart[p.id] >= Math.min(99, p.stock)} className={`${iconButton} disabled:opacity-60`} aria-label={`Ajouter une unité : ${p.name}`} onClick={() => changeQty(p.id, 1)}><Icon name="plus" /></button></div>
+              <div className="mt-2 flex items-center gap-2"><button className={iconButton} aria-label={`Retirer une unité : ${p.name}`} onClick={() => changeQty(p.id, -1)}><Icon name="minus" /></button><span>{cart[p.id]}</span><button disabled={cart[p.id] >= Math.min(99, p.stock)} className={`${iconButton} disabled:opacity-60`} aria-label={`Ajouter une unité : ${p.name}`} onClick={() => changeQty(p.id, 1)}><Icon name="plus" /></button></div>
             </li>)}</ul> : <p>Votre panier est vide.</p>}
             <div className="mt-auto pt-6">
               <div className="flex justify-between gap-3 font-bold"><span>Sous-total</span><span className="text-bronze">{money(total)}</span></div>
               <p className="my-3 text-sm text-[#64594c]">La boutique confirmera les frais de livraison, la disponibilité et le paiement. Aucun paiement n’est prélevé en ligne.</p>
-              {count > 0 && (account ? cartProducts.some(p => p.stock < cart[p.id]) ? <p className="text-sm font-bold">Ajustez les quantités avant de commander.</p> : <Checkout submitOrder={submitOrder} /> : <button className={`${primary} w-full`} onClick={() => open('Mon compte')}>Se connecter pour commander</button>)}
+              {count > 0 && (cartProducts.some(p => p.stock < cart[p.id]) ? <p className="text-sm font-bold">Ajustez les quantités avant de commander.</p> : <Checkout items={cartProducts.map(p => ({ name: p.name, quantity: cart[p.id], unitPrice: p.price }))} total={total} />)}
             </div>
-            </>}
           </>}
         </div>
       </dialog>

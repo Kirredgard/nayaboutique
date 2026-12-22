@@ -1,0 +1,10 @@
+{
+  "categories": [
+    { "id": "mode", "name": "Mode", "title": "Mode & habillement", "image": null },
+    { "id": "beaute", "name": "Beauté", "title": "Parfumerie & beauté", "image": null },
+    { "id": "accessoires", "name": "Accessoires", "title": "Accessoires", "image": null },
+    { "id": "sous-vetements", "name": "Sous-vêtements", "title": "Sous-vêtements", "image": null },
+    { "id": "maison", "name": "Maison", "title": "Maison", "image": null }
+  ],
+  "products": []
+}
