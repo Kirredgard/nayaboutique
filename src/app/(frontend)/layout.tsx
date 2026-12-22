@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Naya Market — Mode, beauté et essentiels',
   description: 'Mode, beauté, accessoires et essentiels du quotidien. Livraison partout au Sénégal.',
   robots: { index: true, follow: true },
-  icons: { icon: `${basePath}/favicon.svg` },
+  icons: { icon: `${basePath}/naya/logo.webp` },
   openGraph: {
     title: 'Naya Market',
     description: 'Mode, beauté, accessoires et essentiels du quotidien.',

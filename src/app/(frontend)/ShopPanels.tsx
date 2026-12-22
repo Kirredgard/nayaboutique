@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { money } from '@/lib/commerce'
+import { WHATSAPP_NUMBER } from '@/lib/site-config'
 
 const field = 'grid gap-1.5 text-sm font-semibold'
 const input = 'min-h-11 rounded-lg border border-[#b5a897] bg-white px-3 py-2 text-base font-normal'
@@ -21,7 +22,7 @@ export function Checkout({ items, total }: { items: { name: string; quantity: nu
     }
     const lines = items.map(item => `• ${item.quantity} × ${item.name} — ${money(item.quantity * item.unitPrice)}`).join('\n')
     const message = `Bonjour Naya Market, je souhaite commander :\n\n${lines}\n\nTotal estimé : ${money(total)}\nTéléphone : ${phone}\nAdresse de livraison : ${address}\n\nMerci de confirmer la disponibilité et les frais de livraison.`
-    window.open(`https://wa.me/221776473938?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
   }
   return <form className="mt-4 grid gap-3" onSubmit={submit}>
     <label className={field}>Téléphone de livraison<input className={input} autoComplete="tel" name="phone" type="tel" required minLength={8} maxLength={24} /></label>

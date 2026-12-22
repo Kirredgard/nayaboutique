@@ -4,9 +4,9 @@ import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { money, parseCart, type Cart, type CategoryCard, type ProductCard } from '@/lib/commerce'
 import { Checkout } from './ShopPanels'
+import { WHATSAPP_URL } from '@/lib/site-config'
 
 const assets = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/naya/`
-const whatsapp = 'https://wa.me/221776473938'
 const services = [
   { icon: 'truck', title: 'Livraison rapide', detail: 'Partout au Sénégal' },
   { icon: 'card', title: 'Paiement après confirmation', detail: 'Modalités communiquées par la boutique' },
@@ -52,11 +52,14 @@ function Photo({ src, alt, className }: { src: string | null; alt: string; class
 
 function Brand({ footer = false, onClick }: { footer?: boolean; onClick: () => void }) {
   return (
-    <a href="#accueil" onClick={onClick} aria-label="Naya Market, accueil" className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg ${footer ? 'text-white' : 'text-ink'}`}>
-      <span className="block h-12 w-[74px] overflow-hidden rounded-md bg-white">
-        <span className="grid h-full w-full place-items-center bg-[#f8f4eb] px-2 text-center text-xs font-semibold text-[#855708]">Naya Market</span>
-      </span>
-      {footer && <span className="font-display text-xl font-bold">Naya Market</span>}
+    <a href="#accueil" onClick={onClick} aria-label="Naya Market, accueil" className={`inline-flex shrink-0 items-center rounded-lg ${footer ? 'bg-white p-1.5' : ''}`}>
+      <Image
+        src={`${assets}logo.webp`}
+        alt="Naya Market — Tout ce que vous aimez, au même endroit."
+        width={1254}
+        height={1254}
+        className={footer ? 'h-16 w-16 object-contain' : 'h-16 w-16 object-contain md:h-[82px] md:w-[82px]'}
+      />
     </a>
   )
 }
@@ -150,8 +153,8 @@ export default function Store({ categories, products }: { categories: CategoryCa
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1600px] items-center justify-between gap-2 px-3 py-2 md:min-h-[100px] md:px-6 lg:grid lg:grid-cols-[1.12fr_auto_1fr] lg:gap-4 lg:px-8 xl:px-[3.85%]">
           <div className="flex min-w-0 items-center gap-1">
             <button className={`${headerIcon} md:hidden`} aria-label="Ouvrir le menu" aria-haspopup="dialog" onClick={() => show('Menu')}><Icon name="menu" /></button>
-            <a href="#accueil" aria-label="Naya Market, accueil" onClick={() => select('Accueil')} className="block aspect-[1254/895] w-[76px] shrink-0 rounded-sm md:w-[116px]">
-              <span className="grid size-full place-items-center bg-[#f8f4eb] px-1 text-center text-[10px] font-semibold text-[#855708] md:text-xs">Naya Market</span>
+            <a href="#accueil" aria-label="Naya Market, accueil" onClick={() => select('Accueil')} className="block h-[62px] w-[62px] shrink-0 md:h-[84px] md:w-[84px]">
+              <Image src={`${assets}logo.webp`} alt="Naya Market" width={1254} height={1254} priority className="size-full object-contain" />
             </a>
           </div>
           <nav aria-label="Navigation principale" className="hidden flex-wrap items-center justify-center gap-x-3 md:flex lg:gap-x-5">
@@ -174,10 +177,25 @@ export default function Store({ categories, products }: { categories: CategoryCa
       </header>
 
       <main id="contenu" className={`${wrap} pb-9 pt-5 sm:pt-7`}>
-        <section aria-label="Tout ce que vous aimez, au même endroit" className="relative overflow-hidden rounded-2xl border border-line bg-paper">
-          <div className="hidden sm:block"><Photo src="hero-desktop.jpg" alt="Tout ce que vous aimez, au même endroit. Mode, beauté, accessoires et essentiels du quotidien." className="block aspect-[1101/312] w-full object-cover" /></div>
-          <div className="sm:hidden"><Photo src="hero-mobile.jpg" alt="Vos essentiels, en un seul endroit. Mode, beauté et accessoires." className="block aspect-[338/225] w-full object-cover" /></div>
-          <a href="#products" onClick={() => select('Accueil')} aria-label="Découvrir la boutique" className="absolute left-[4%] top-[66%] h-[20%] min-h-11 w-[47%] rounded-lg sm:left-[10.5%] sm:top-[74%] sm:h-[15%] sm:w-[27%]" />
+        <section aria-label="Tout ce que vous aimez, au même endroit" className="overflow-hidden rounded-2xl border border-line bg-paper">
+          <div className="relative hidden sm:block">
+            <Photo src="hero-desktop.jpg" alt="Sélection d'accessoires, de parfum, de beauté et de mode dans des tons crème et or." className="block aspect-[1101/312] w-full object-cover" />
+            <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center bg-gradient-to-r from-[#fcf9f4] via-[#fcf9f4]/95 to-transparent px-6 lg:px-12">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-bronze">Naya Market · Sénégal</p>
+              <h1 className="max-w-[25ch] font-display text-2xl font-bold leading-tight text-ink lg:text-4xl">Tout ce que vous aimez, au même endroit.</h1>
+              <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#64594c] lg:text-base">Mode, beauté, accessoires, sous-vêtements et essentiels pour la maison.</p>
+              <a href="#products" onClick={() => select('Accueil')} className={`${goldButton} mt-5 w-fit`}>Découvrir la boutique <Icon name="arrow" className="size-4" /></a>
+            </div>
+          </div>
+          <div className="sm:hidden">
+            <Photo src="hero-mobile.jpg" alt="Sélection Naya Market : sac, parfum, bijoux et accessoires dans des tons crème et or." className="block aspect-[338/225] w-full object-cover" />
+            <div className="px-5 py-5 text-center">
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-bronze">Naya Market · Sénégal</p>
+              <h1 className="font-display text-2xl font-bold leading-tight text-ink">Tout ce que vous aimez, au même endroit.</h1>
+              <p className="mt-2 text-sm text-[#64594c]">Mode, beauté, accessoires et essentiels du quotidien.</p>
+              <a href="#products" onClick={() => select('Accueil')} className={`${goldButton} mt-4 w-full`}>Découvrir la boutique <Icon name="arrow" className="size-4" /></a>
+            </div>
+          </div>
         </section>
 
         <section id="categories" aria-label="Rayons de la boutique" className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 lg:grid-cols-5">
@@ -232,7 +250,7 @@ export default function Store({ categories, products }: { categories: CategoryCa
             <div id="contact" className="self-start rounded-2xl border border-[#635039] bg-[#231d16] p-5">
               <h2 className="font-display text-xl font-bold text-white">On vous aide ?</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#decfb9]">Une question sur un produit ou une commande ? Écrivez-nous sur WhatsApp.</p>
-              <a className={`${goldButton} mt-4`} href={whatsapp} target="_blank" rel="noopener noreferrer"><Icon name="chat" className="size-4" /> Écrire sur WhatsApp</a>
+              <a className={`${goldButton} mt-4`} href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><Icon name="chat" className="size-4" /> Écrire sur WhatsApp</a>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-[#52432f] py-3 text-sm text-[#decfb9]">
