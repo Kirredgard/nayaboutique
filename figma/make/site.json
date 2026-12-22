@@ -1,0 +1,10 @@
+{
+  "description": "Une application avec un en-tête compact réunissant logo et navigation sur une même ligne, ainsi qu’un pied de page repensé pour une expérience plus claire et élégante.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
