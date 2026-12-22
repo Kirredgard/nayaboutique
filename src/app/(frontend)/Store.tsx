@@ -201,8 +201,8 @@ export default function Store({ categories, products }: { categories: CategoryCa
         </div>
       </header>
 
-      <main id="contenu" className={`${wrap} pb-9 pt-5 sm:pt-7`}>
-        <section aria-label="À la une chez Naya Market" className="relative overflow-hidden rounded-xl border border-line bg-[#f7ead8] shadow-sm">
+      <main id="contenu" className="w-full pb-9">
+        <section aria-label="À la une chez Naya Market" className="relative w-full overflow-hidden bg-[#f7ead8]">
           <div className="relative hidden sm:block">
             <Photo src="hero-desktop.jpg" alt="Une cliente dans une boutique élégante, entourée d'un sac, de parfum et d'idées cadeaux Naya Market." className="block aspect-[3.5/1] min-h-[270px] max-h-[410px] w-full object-cover object-center" />
             <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center bg-gradient-to-r from-[#fffaf3] via-[#fffaf3]/95 to-[#fffaf3]/5 px-6 lg:px-12 xl:px-16">
@@ -242,7 +242,8 @@ export default function Store({ categories, products }: { categories: CategoryCa
           </div>
         </section>
 
-        <section id="categories" aria-label="Rayons de la boutique" className="mt-4 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className={`${wrap} pt-4 sm:pt-5`}>
+        <section id="categories" aria-label="Rayons de la boutique" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {categories.map(c => <a key={c.id} href="#products" onClick={() => select(c.id)} aria-current={view === c.id ? 'location' : undefined} className={`group overflow-hidden rounded-lg border bg-[#fffaf2] shadow-[0_1px_3px_rgba(42,29,10,0.08)] transition-colors ${view === c.id ? 'border-[#b9822b]' : 'border-line hover:border-[#b9822b]'}`}>
             <Photo key={c.image} src={c.image} alt="" className="block h-[88px] w-full object-cover sm:h-[92px]" />
             <span className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-[12px] font-extrabold leading-tight sm:text-[13px]">
@@ -274,6 +275,7 @@ export default function Store({ categories, products }: { categories: CategoryCa
           </div>}
         </section>
         <section id="services" aria-label="Nos services" className="mt-8">{serviceTiles}</section>
+        </div>
       </main>
 
       <footer className="border-t-2 border-[#d7ab56] bg-[#171411] text-[#f4e9d7]">
